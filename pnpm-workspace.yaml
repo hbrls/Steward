@@ -13,8 +13,10 @@ packages:
   - ui
   - cli
 
-# Keep in sync with package.json#pnpm.patchedDependencies. Newer pnpm
-# versions read patch configuration only from the workspace manifest.
+autoInstallPeers: false
+verifyDepsBeforeRun: false
+
+# Project-level pnpm settings are maintained only in this workspace manifest.
 patchedDependencies:
   "@grpc/grpc-js@1.14.5": patches/@grpc__grpc-js@1.14.5.patch
   "@photon-ai/advanced-imessage@2.2.0": patches/@photon-ai__advanced-imessage@2.2.0.patch
@@ -75,3 +77,11 @@ overrides:
   "@azure/msal-node@<7.1.0": "^7.1.0"
   "form-data@>=4.0.0 <4.0.6": "^4.0.6"
   "better-auth>drizzle-kit": "-"
+
+allowBuilds:
+  '@embedded-postgres/darwin-arm64': true
+  cpu-features: true
+  esbuild: true
+  opencode-ai: true
+  protobufjs: true
+  ssh2: true
