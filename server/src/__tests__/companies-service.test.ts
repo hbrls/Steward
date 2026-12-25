@@ -104,17 +104,17 @@ describeEmbeddedPostgres("companyService", () => {
   it("retries generated issue prefixes when Drizzle wraps the unique constraint error", async () => {
     await db.insert(companies).values({
       name: "Aron Existing",
-      issuePrefix: "ARO",
+      issuePrefix: "ARON",
     });
 
     const created = await companyService(db).create({
       name: "Aron & Sharon",
     });
 
-    expect(created.issuePrefix).toBe("AROA");
+    expect(created.issuePrefix).toBe("ARONA");
 
     const rows = await db.select({ issuePrefix: companies.issuePrefix }).from(companies);
-    expect(rows.map((row) => row.issuePrefix).sort()).toEqual(["ARO", "AROA"]);
+    expect(rows.map((row) => row.issuePrefix).sort()).toEqual(["ARON", "ARONA"]);
   });
 
   it("leaves unrelated company-hold projection out of name edits", async () => {
@@ -1048,9 +1048,9 @@ describeEmbeddedPostgres("companyService", () => {
         TEST_ACTOR,
       );
 
-      expect(updated).toMatchObject({ name: "Northwind Traders", issuePrefix: "NOR" });
+      expect(updated).toMatchObject({ name: "Northwind Traders", issuePrefix: "NORT" });
       await expect(readIdentifiers(companyId)).resolves.toEqual({
-        issues: ["NOR-1", "NOR-12", null],
+        issues: ["NORT-1", "NORT-12", null],
       });
 
       const logged = await db
@@ -1066,14 +1066,14 @@ describeEmbeddedPostgres("companyService", () => {
           source: "company_rename",
           reason: "issue_prefix_rederived",
           previousIssuePrefix: "ACM",
-          issuePrefix: "NOR",
+          issuePrefix: "NORT",
           issuesRekeyed: 2,
         },
       });
     });
 
     it("suffixes the candidate when another company already holds the derived base", async () => {
-      await db.insert(companies).values({ name: "Northwind Holdings", issuePrefix: "NOR" });
+      await db.insert(companies).values({ name: "Northwind Holdings", issuePrefix: "NORT" });
       const companyId = await seedCompanyWithWork("Acme Robotics", "ACM");
 
       const updated = await companyService(db).update(
@@ -1082,14 +1082,14 @@ describeEmbeddedPostgres("companyService", () => {
         TEST_ACTOR,
       );
 
-      expect(updated?.issuePrefix).toBe("NORA");
+      expect(updated?.issuePrefix).toBe("NORTA");
       await expect(readIdentifiers(companyId)).resolves.toEqual({
-        issues: ["NORA-1", "NORA-12", null],
+        issues: ["NORTA-1", "NORTA-12", null],
       });
     });
 
     it("keeps the prefix when the rename derives the same base", async () => {
-      const companyId = await seedCompanyWithWork("Acme Robotics", "ACMA");
+      const companyId = await seedCompanyWithWork("Acme Robotics", "ACMEA");
 
       const updated = await companyService(db).update(
         companyId,
@@ -1099,9 +1099,9 @@ describeEmbeddedPostgres("companyService", () => {
 
       // The suffixed prefix is kept: the base did not move, so nothing needs
       // to be re-keyed and no disambiguating suffix is lost.
-      expect(updated?.issuePrefix).toBe("ACMA");
+      expect(updated?.issuePrefix).toBe("ACMEA");
       await expect(readIdentifiers(companyId)).resolves.toEqual({
-        issues: ["ACMA-1", "ACMA-12", null],
+        issues: ["ACMEA-1", "ACMEA-12", null],
       });
       const logged = await db
         .select({ id: activityLog.id })
@@ -1128,7 +1128,7 @@ describeEmbeddedPostgres("companyService", () => {
         .from(companies)
         .where(eq(companies.id, companyId));
       const prefix = company!.issuePrefix;
-      expect(["NOR", "ZEN"]).toContain(prefix);
+      expect(["NORT", "ZENI"]).toContain(prefix);
       await expect(readIdentifiers(companyId)).resolves.toEqual({
         issues: [`${prefix}-1`, `${prefix}-12`, null],
       });

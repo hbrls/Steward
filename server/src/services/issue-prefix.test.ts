@@ -34,14 +34,15 @@ function stubPrefixReadDb(takenPrefixes: string[]) {
 }
 
 describe("deriveIssuePrefixBase", () => {
-  it("takes the first three letters of the name, uppercased", () => {
-    expect(deriveIssuePrefixBase("Acme Robotics")).toBe("ACM");
-    expect(deriveIssuePrefixBase("northwind")).toBe("NOR");
+  it("takes the first four letters of the name, uppercased", () => {
+    expect(deriveIssuePrefixBase("Acme Robotics")).toBe("ACME");
+    expect(deriveIssuePrefixBase("northwind")).toBe("NORT");
+    expect(deriveIssuePrefixBase("LEAN")).toBe("LEAN");
   });
 
   it("ignores digits, punctuation, and whitespace", () => {
-    expect(deriveIssuePrefixBase("3 M-Labs")).toBe("MLA");
-    expect(deriveIssuePrefixBase("  a b c d ")).toBe("ABC");
+    expect(deriveIssuePrefixBase("3 M-Labs")).toBe("MLAB");
+    expect(deriveIssuePrefixBase("  a b c d ")).toBe("ABCD");
   });
 
   it("keeps a short name short rather than padding it", () => {
@@ -55,7 +56,7 @@ describe("deriveIssuePrefixBase", () => {
 
   it("never emits a LIKE metacharacter, so the base is safe to interpolate", () => {
     for (const name of ["100%", "a_b_c", "back\\slash", "何か"]) {
-      expect(deriveIssuePrefixBase(name)).toMatch(/^[A-Z]{1,3}$/);
+      expect(deriveIssuePrefixBase(name)).toMatch(/^[A-Z]{1,4}$/);
     }
   });
 });

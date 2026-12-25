@@ -359,6 +359,8 @@ export async function testKimiAcpEnvironment(
       : "Install the Kimi Code CLI with ACP support, or set agentCommand to a valid Kimi ACP server command.",
   });
 
+  // Kimi owns local authentication. Missing environment credentials do not
+  // invalidate an installation that uses its own saved configuration.
   const envConfig = parseObject(config.env);
   const considerHostEnv = !targetIsRemote;
   const configModelName = envConfig.KIMI_MODEL_NAME;
@@ -376,13 +378,6 @@ export async function testKimiAcpEnvironment(
       level: "info",
       message: "Kimi credentials are set for ACP authentication.",
       detail: `KIMI_MODEL_NAME + KIMI_MODEL_API_KEY detected in ${source}.`,
-    });
-  } else if (!targetIsRemote) {
-    checks.push({
-      code: "kimi_acp_credentials_not_detected",
-      level: "warn",
-      message: "No Kimi ACP credentials were detected.",
-      hint: "Run `kimi login` (OAuth) or set the KIMI_MODEL_NAME + KIMI_MODEL_API_KEY environment pair before starting a Kimi ACP agent.",
     });
   }
 

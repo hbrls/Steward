@@ -22,13 +22,13 @@ export const MAX_ISSUE_PREFIX_ATTEMPTS = 10_000;
 /**
  * The letters a company name contributes to its issue prefix.
  *
- * The result is always `[A-Z]{1,3}`, which matters for
+ * The result is always `[A-Z]{1,4}`, which matters for
  * {@link pickAvailableIssuePrefix}: the base is interpolated into a LIKE
  * pattern, and letters carry no LIKE metacharacters.
  */
 export function deriveIssuePrefixBase(name: string) {
   const normalized = name.toUpperCase().replace(/[^A-Z]/g, "");
-  return normalized.slice(0, 3) || ISSUE_PREFIX_FALLBACK;
+  return normalized.slice(0, 4) || ISSUE_PREFIX_FALLBACK;
 }
 
 /** Disambiguating suffix for the nth allocation attempt: "", "A", "AA", ... */

@@ -1,13 +1,41 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   buildKimiAcpConfig,
   nodeVersionMeetsKimiAcpMinimum,
   resolveKimiExecutionEngine,
   resolveKimiExecutionEngineForRun,
 } from "./acp.js";
+import { testEnvironment } from "./test.js";
+
+describe("local Kimi ACP environment", () => {
+  it("accepts a configured local command without authentication environment variables", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-kimi-acp-local-"));
+    const command = path.join(root, "kimi");
+    vi.stubEnv("KIMI_MODEL_NAME", "");
+    vi.stubEnv("KIMI_MODEL_API_KEY", "");
+    try {
+      await fs.writeFile(command, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      const result = await testEnvironment({
+        companyId: "company-1",
+        adapterType: "kimi_local",
+        config: { command, cwd: root },
+      });
+
+      expect(result.status).toBe("pass");
+      expect(result.checks).toContainEqual(expect.objectContaining({
+        code: "kimi_acp_command_resolvable",
+        level: "info",
+        message: `Kimi ACP command is executable: ${command} acp`,
+      }));
+    } finally {
+      vi.unstubAllEnvs();
+      await fs.rm(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("resolveKimiExecutionEngineForRun on Windows", () => {
   it("uses the configured PATHEXT to find the command on the configured PATH", async () => {

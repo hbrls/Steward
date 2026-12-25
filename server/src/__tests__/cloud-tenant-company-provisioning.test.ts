@@ -281,7 +281,7 @@ describeEmbeddedPostgres("cloud tenant company provisioning", () => {
       const companyId = actor!.companyIds![0]!;
       await expect(readCompany(companyId)).resolves.toEqual({
         name: "Acme Robotics",
-        issuePrefix: "ACM",
+        issuePrefix: "ACME",
         description: null,
       });
     });
@@ -295,13 +295,13 @@ describeEmbeddedPostgres("cloud tenant company provisioning", () => {
       const companyId = actor!.companyIds![0]!;
       await expect(readCompany(companyId)).resolves.toMatchObject({
         name: "Borealis",
-        issuePrefix: "BOR",
+        issuePrefix: "BORE",
         description: null,
       });
     });
 
     it("suffixes the derived prefix when another company already holds it", async () => {
-      await db.insert(companies).values({ name: "Acme Holdings", issuePrefix: "ACM" });
+      await db.insert(companies).values({ name: "Acme Holdings", issuePrefix: "ACME" });
 
       const actor = await resolveCloudTenantActor(
         db,
@@ -311,7 +311,7 @@ describeEmbeddedPostgres("cloud tenant company provisioning", () => {
       const companyId = actor!.companyIds![0]!;
       await expect(readCompany(companyId)).resolves.toMatchObject({
         name: "Acme Robotics",
-        issuePrefix: "ACMA",
+        issuePrefix: "ACMEA",
       });
     });
   });
@@ -369,11 +369,11 @@ describeEmbeddedPostgres("cloud tenant company provisioning", () => {
 
       await expect(readCompany(companyId)).resolves.toEqual({
         name: "Acme Robotics",
-        issuePrefix: "ACM",
+        issuePrefix: "ACME",
         description: null,
       });
       await expect(readIdentifiers(companyId)).resolves.toEqual({
-        issues: ["ACM-1", "ACM-20"],
+        issues: ["ACME-1", "ACME-20"],
       });
 
       const logged = await db
@@ -389,7 +389,7 @@ describeEmbeddedPostgres("cloud tenant company provisioning", () => {
           source: "cloud_tenant_auth",
           reason: "legacy_provision_defaults_repair",
           previousIssuePrefix: legacyPrefix,
-          issuePrefix: "ACM",
+          issuePrefix: "ACME",
           descriptionCleared: true,
           issuesRekeyed: 2,
         },
@@ -417,7 +417,7 @@ describeEmbeddedPostgres("cloud tenant company provisioning", () => {
 
       await expect(readCompany(companyId)).resolves.toEqual(afterFirstPass);
       await expect(readIdentifiers(companyId)).resolves.toEqual({
-        issues: ["ACM-1", "ACM-20"],
+        issues: ["ACME-1", "ACME-20"],
       });
       // The repair logged once, on the pass that actually changed the row.
       const logged = await db
@@ -477,7 +477,7 @@ describeEmbeddedPostgres("cloud tenant company provisioning", () => {
 
       await expect(readCompany(companyId)).resolves.toEqual({
         name: "Acme Robotics",
-        issuePrefix: "ACM",
+        issuePrefix: "ACME",
         description: "We build robots.",
       });
     });

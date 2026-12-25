@@ -2068,7 +2068,7 @@ function OnboardingWizardInner({
   // organization a goal it did not choose.
   async function handleCreateCompany() {
     if (createdCompanyId) {
-      setStep(3);
+      handleClose();
       return;
     }
     if (creatingCompanyRef.current) return;
@@ -2092,7 +2092,7 @@ function OnboardingWizardInner({
       createdCompanyIdRef.current = company.id;
       setCreatedCompanyPrefix(company.issuePrefix);
       setSelectedCompanyId(company.id);
-      setStep(3);
+      handleClose();
     } catch (err) {
       captureOnboardingStepFailed({
         step: "name_org",

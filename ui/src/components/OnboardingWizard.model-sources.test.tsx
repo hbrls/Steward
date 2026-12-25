@@ -17,6 +17,9 @@ const mockAgentsHire = vi.fn();
 const mockTestEnvironment = vi.fn();
 const mockGetExperimental = vi.fn();
 const mockLocalLoginConnect = vi.fn();
+const mockCompaniesCreate = vi.fn();
+const mockCloseOnboarding = vi.fn();
+let creatingCompany = false;
 let disabledAdapterTypes = new Set<string>();
 
 vi.mock("@/api/auth", () => ({
@@ -40,6 +43,12 @@ vi.mock("../api/agents", () => ({
     hire: (...args: unknown[]) => mockAgentsHire(...args),
     update: (...args: unknown[]) => mockAgentsUpdate(...args),
     testEnvironment: (...args: unknown[]) => mockTestEnvironment(...args),
+  },
+}));
+
+vi.mock("../api/companies", () => ({
+  companiesApi: {
+    create: (...args: unknown[]) => mockCompaniesCreate(...args),
   },
 }));
 
@@ -73,8 +82,8 @@ vi.mock("../context/CompanyContext", () => ({
 vi.mock("../context/DialogContext", () => ({
   useDialog: () => ({
     onboardingOpen: true,
-    onboardingOptions: { initialStep: 3, companyId: "company-1" },
-    closeOnboarding: vi.fn(),
+    onboardingOptions: creatingCompany ? { initialStep: 1 } : { initialStep: 3, companyId: "company-1" },
+    closeOnboarding: mockCloseOnboarding,
     onboardingRouteDismissed: false,
     setOnboardingRouteDismissed: vi.fn(),
   }),
@@ -139,6 +148,10 @@ function mountWizard() {
 beforeEach(() => {
   vi.clearAllMocks();
   window.localStorage.clear();
+  creatingCompany = false;
+  mockCompaniesCreate.mockResolvedValue({
+    id: "company-2", name: "Second Co", issuePrefix: "SEC", status: "active",
+  });
   mockAgentsList.mockResolvedValue([]);
   mockAgentsCreate.mockResolvedValue({
     id: "draft-1",
@@ -252,5 +265,28 @@ describe("OnboardingWizard model sources", () => {
       adapterType: "grok_local",
       adapterConfig: expect.objectContaining({ model: "grok-second" }),
     }));
+  });
+});
+
+describe("OnboardingWizard company creation", () => {
+  it("closes after creating a company without starting agent setup", async () => {
+    creatingCompany = true;
+    mountWizard();
+    await flushQueries();
+
+    const input = document.querySelector<HTMLInputElement>("#onboarding-company-name")!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "Second Co");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const continueButton = [...document.querySelectorAll("button")]
+      .find((button) => button.textContent?.trim() === "Continue")!;
+    act(() => continueButton.click());
+    await flushQueries(10);
+
+    expect(mockCompaniesCreate).toHaveBeenCalledWith({ name: "Second Co" });
+    expect(mockCloseOnboarding).toHaveBeenCalledTimes(1);
+    expect(document.querySelector("#onboarding-agent-name")).toBeNull();
+    expect(mockAgentsCreate).not.toHaveBeenCalled();
   });
 });
