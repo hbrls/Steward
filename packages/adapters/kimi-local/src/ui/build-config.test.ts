@@ -36,10 +36,10 @@ function makeValues(overrides: Partial<CreateConfigValues> = {}): CreateConfigVa
 }
 
 describe("buildKimiLocalConfig", () => {
-  it("defaults the model to kimi-code/kimi-for-coding when unset", () => {
+  it("defaults the model to kimi-code/k3.2-flash when unset", () => {
     const config = buildKimiLocalConfig(makeValues());
 
-    expect(config.model).toBe("kimi-code/kimi-for-coding");
+    expect(config.model).toBe("kimi-code/k3.2-flash");
     expect(config.timeoutSec).toBe(0);
     expect(config.graceSec).toBe(15);
   });

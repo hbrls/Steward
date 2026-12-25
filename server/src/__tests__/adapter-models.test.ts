@@ -204,7 +204,7 @@ describe("adapter model listing", () => {
   it.each([
     ["gemini_local", ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]],
     ["grok_local", ["grok-build", "grok-4.7", "grok-4.6", "grok-4.5"]],
-    ["kimi_local", ["kimi-code/kimi-for-coding", "kimi-code/k3", "kimi-code/k3-256k"]],
+    ["kimi_local", ["kimi-code/k3.2-flash", "kimi-code/k3.1-pro", "kimi-code/k3.1-pro-highspeed"]],
   ])("lists current %s models without a provider login", async (adapter, expectedIds) => {
     const models = await listAdapterModels(adapter as string);
     expect(models.map((model) => model.id)).toEqual(expect.arrayContaining(expectedIds as string[]));
@@ -213,7 +213,13 @@ describe("adapter model listing", () => {
       expect(models.some((model) => model.id.startsWith("gemini-2.0-"))).toBe(false);
     }
     if (adapter === "kimi_local") {
-      expect(models).toContainEqual({ id: "kimi-code/kimi-for-coding", label: "K2.8 Preview" });
+      expect(models).toContainEqual({ id: "kimi-code/k3.1-pro", label: "K3.1 Pro" });
+      expect(models.map((model) => model.id)).not.toEqual(expect.arrayContaining([
+        "kimi-code/kimi-for-coding",
+        "kimi-code/kimi-for-coding-highspeed",
+        "kimi-code/k3",
+        "kimi-code/k3-256k",
+      ]));
     }
   });
 

@@ -64,7 +64,7 @@ describe("buildKimiAcpConfig", () => {
   });
 
   it("drops the model when it equals the default so ACP uses the agent default", () => {
-    const out = buildKimiAcpConfig({ model: "kimi-code/kimi-for-coding" });
+    const out = buildKimiAcpConfig({ model: "kimi-code/k3.2-flash" });
     expect("model" in out).toBe(false);
   });
 

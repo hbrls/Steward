@@ -376,7 +376,7 @@ describe("kimi_local execute", () => {
     expect(seenEnv.TERM).toBe("xterm-256color");
   });
 
-  it.each(["kimi-code/k3", "kimi-code/k3-256k", "kimi-code/kimi-for-coding"])("forwards configured effort for %s", async (model) => {
+  it.each(["kimi-code/k3.2-flash", "kimi-code/k3.1-pro", "kimi-code/k3.1-pro-highspeed"])("forwards configured effort for %s", async (model) => {
     const root = await makeTempRoot();
     let seenEnv: Record<string, string> = {};
     runProcessMock.mockImplementation(async (_runId, _target, _command, _args, options) => {
@@ -397,7 +397,7 @@ describe("kimi_local execute", () => {
       return { exitCode: 0, signal: null, timedOut: false, stdout: KIMI_STDOUT, stderr: "" };
     });
 
-    await execute(makeContext(root, { config: { cwd: root, model: "kimi-code/k3", effort: "medium" } }));
+    await execute(makeContext(root, { config: { cwd: root, model: "kimi-code/k3.1-pro", effort: "medium" } }));
 
     expect(seenEnv.KIMI_MODEL_THINKING_EFFORT).toBe("high");
   });
